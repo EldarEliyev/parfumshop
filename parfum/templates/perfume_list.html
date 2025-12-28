@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Parfüm Siyahısı - ParfumShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .page-header h2 {
+        color: #2a5298;
+        font-size: 2em;
+        margin: 0;
+    }
+
+    .perfume-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    .perfume-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .perfume-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        border-color: #667eea;
+    }
+
+    .perfume-image {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3em;
+    }
+
+    .perfume-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .perfume-info {
+        padding: 20px;
+    }
+
+    .perfume-brand {
+        color: #667eea;
+        font-size: 0.9em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .perfume-name {
+        color: #2a5298;
+        font-size: 1.3em;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .perfume-price {
+        color: #f5576c;
+        font-size: 1.5em;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .stock-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .stock-badge.in-stock {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .stock-badge.out-of-stock {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn-small {
+        padding: 8px 16px;
+        font-size: 14px;
+        flex: 1;
+        text-align: center;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+
+    .empty-state-icon {
+        font-size: 5em;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        color: #2a5298;
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>✨ Parfüm Kolleksiyası ✨</h2>
+    <a href="{% url 'create_perfume' %}" class="btn">+ Yeni Parfüm</a>
+</div>
+
+{% if perfumes %}
+    <div class="perfume-grid">
+        {% for perfume in perfumes %}
+        <div class="perfume-card">
+            <div class="perfume-image">
+                {% if perfume.image %}
+                    <img src="{{ perfume.image.url }}" alt="{{ perfume.name }}">
+                {% else %}
+                    🌸
+                {% endif %}
+            </div>
+            <div class="perfume-info">
+                <div class="perfume-brand">{{ perfume.get_brand_display }}</div>
+                <div class="perfume-name">{{ perfume.name }}</div>
+                <div class="perfume-price">{{ perfume.price }} ₼</div>
+                <div>
+                    <span class="stock-badge {% if perfume.has_stock %}in-stock{% else %}out-of-stock{% endif %}">
+                        {% if perfume.has_stock %}✓ Stokda var{% else %}✗ Stokda yoxdur{% endif %}
+                    </span>
+                </div>
+                <div class="card-actions">
+                    <a href="{% url 'update_perfume' perfume.pk %}" class="btn btn-secondary btn-small">Redaktə</a>
+                    <a href="{% url 'delete_perfume' perfume.pk %}" class="btn btn-danger btn-small">Sil</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🌸</div>
+        <h3>Hələ parfüm yoxdur</h3>
+        <p>İlk parfümünüzü əlavə edin!</p>
+        <a href="{% url 'create_perfume' %}" class="btn" style="margin-top: 20px;">Parfüm Əlavə Et</a>
+    </div>
+{% endif %}
+{% endblock %}
+
